@@ -1,0 +1,473 @@
+/* 全局样式重置 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1e293b;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #4ade80;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #22c55e;
+}
+
+/* 字体加载 */
+@font-face {
+    font-family: 'Press Start 2P';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/pressstart2p/v15/e3t4euO8T-267oIAQAu6jDQyK3nVivN04w.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* 核心游戏样式 */
+#gameCanvas {
+    display: block;
+}
+
+/* 按钮通用样式 */
+button {
+    font-family: inherit;
+    cursor: pointer;
+    outline: none;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+/* 动画效果 */
+@keyframes pulse-scale {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+@keyframes slide-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes snake-head {
+    0% {
+        border-radius: 50% 50% 40% 40%;
+    }
+    50% {
+        border-radius: 55% 55% 35% 35%;
+    }
+    100% {
+        border-radius: 50% 50% 40% 40%;
+    }
+}
+
+@keyframes food-pulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 0.9;
+    }
+}
+
+/* 应用动画类 */
+.animate-pulse-scale {
+    animation: pulse-scale 2s infinite;
+}
+
+.animate-slide-in-up {
+    animation: slide-in-up 0.5s ease-out;
+}
+
+.animate-fade-in {
+    animation: fade-in 0.5s ease-out;
+}
+
+.animate-snake-head {
+    animation: snake-head 2s infinite;
+}
+
+.animate-food-pulse {
+    animation: food-pulse 1s infinite;
+}
+
+/* 游戏面板样式增强 */
+#score, #highScore, #level {
+    font-variant-numeric: tabular-nums;
+    transition: all 0.3s ease;
+}
+
+.score-increase {
+    animation: pulse-scale 0.5s ease-out;
+}
+
+/* 响应式设计 */
+@media (max-width: 640px) {
+    nav {
+        padding: 0.5rem !important;
+    }
+    
+    h1 {
+        font-size: 1.25rem !important;
+    }
+    
+    .text-center.max-w-2xl {
+        margin-top: 2rem;
+    }
+    
+    #gameContainer {
+        max-width: 100%;
+        height: auto;
+    }
+    
+    #gameCanvas {
+        width: 100% !important;
+        height: auto !important;
+    }
+    
+    .md\:hidden {
+        margin-top: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .bg-gray-800\/50.rounded-xl.p-4 {
+        padding: 1rem !important;
+    }
+    
+    #score, #highScore, #level {
+        font-size: 1.25rem !important;
+    }
+    
+    .flex.gap-2.justify-center button {
+        padding: 0.5rem 1.5rem !important;
+        font-size: 0.875rem !important;
+    }
+}
+
+/* 深色/浅色模式样式准备 */
+body.light-mode {
+    background: linear-gradient(to-br, #f8fafc, #e2e8f0) !important;
+    color: #1e293b !important;
+}
+
+body.light-mode nav {
+    background: rgba(255, 255, 255, 0.8) !important;
+    border-bottom-color: #e2e8f0 !important;
+}
+
+body.light-mode h1 {
+    color: #166534 !important;
+}
+
+body.light-mode h1 .text-accent {
+    color: #b45309 !important;
+}
+
+body.light-mode #gameContainer {
+    background: #f8fafc !important;
+}
+
+body.light-mode .bg-gray-800\/50 {
+    background: rgba(255, 255, 255, 0.7) !important;
+    border-color: #e2e8f0 !important;
+}
+
+body.light-mode button.bg-primary {
+    color: #0f172a !important;
+}
+
+body.light-mode button.bg-accent {
+    color: #0f172a !important;
+}
+
+body.light-mode footer {
+    border-top-color: #e2e8f0 !important;
+    color: #64748b !important;
+}
+
+/* 加载动画 */
+.loading {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.loaded {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 游戏特效 */
+.food-appear {
+    animation: food-pulse 0.5s ease-out;
+}
+
+.snake-hit {
+    animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-5px);
+    }
+    50% {
+        transform: translateX(5px);
+    }
+    75% {
+        transform: translateX(-5px);
+    }
+}
+
+/* 工具提示样式 */
+.tooltip {
+    position: relative;
+    display: inline-block;
+}
+
+.tooltip .tooltiptext {
+    visibility: hidden;
+    width: 120px;
+    background-color: #1e293b;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 5px;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%;
+    left: 50%;
+    margin-left: -60px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-size: 0.75rem;
+}
+
+.tooltip:hover .tooltiptext {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* 无障碍支持 */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+}
+
+/* 游戏区域网格线效果 */
+.game-grid-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    background-image: 
+        linear-gradient(rgba(45, 55, 72, 0.3) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(45, 55, 72, 0.3) 1px, transparent 1px);
+    background-size: 20px 20px;
+    z-index: 1;
+}
+
+/* 自定义像素边框效果增强 */
+.pixel-corners {
+    position: relative;
+}
+
+.pixel-corners::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(135deg, #4ade80, #166534, #4ade80);
+    z-index: -1;
+    border-radius: 12px;
+    animation: border-animate 4s linear infinite;
+}
+
+@keyframes border-animate {
+    0% {
+        background-position: 0% 0%;
+    }
+    50% {
+        background-position: 100% 100%;
+    }
+    100% {
+        background-position: 0% 0%;
+    }
+}
+
+/* 按钮按下效果 */
+.button-active {
+    background-color: #22c55e !important;
+    transform: scale(0.95);
+}
+
+/* 模态框动画 */
+.modal-enter {
+    opacity: 0;
+    transform: scale(0.9);
+}
+
+.modal-enter-active {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 300ms, transform 300ms;
+}
+
+.modal-exit {
+    opacity: 1;
+}
+
+.modal-exit-active {
+    opacity: 0;
+    transition: opacity 300ms;
+}
+
+/* 速度控制滑块样式 */
+#speedControl {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 5px;
+    background: linear-gradient(to right, #94a3b8, #475569);
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+#speedControl::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4ade80, #22c55e);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+}
+
+#speedControl::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+    box-shadow: 0 2px 12px rgba(74, 222, 128, 0.5);
+}
+
+#speedControl::-webkit-slider-thumb:active {
+    transform: scale(0.95);
+}
+
+#speedControl::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4ade80, #22c55e);
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+}
+
+#speedControl::-moz-range-thumb:hover {
+    transform: scale(1.1);
+    box-shadow: 0 2px 12px rgba(74, 222, 128, 0.5);
+}
+
+#speedControl::-moz-range-thumb:active {
+    transform: scale(0.95);
+}
+
+#speedValue {
+    font-size: 1rem;
+    font-weight: bold;
+    color: #4ade80;
+    min-width: 50px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+#speedControlContainer {
+    transition: all 0.3s ease;
+}
+
+/* 浅色模式下的速度控制样式 */
+body.light-mode #speedControl {
+    background: linear-gradient(to right, #cbd5e1, #94a3b8);
+}
+
+body.light-mode #speedControl::-webkit-slider-thumb {
+    background: linear-gradient(135deg, #22c55e, #166534);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+body.light-mode #speedControl::-moz-range-thumb {
+    background: linear-gradient(135deg, #22c55e, #166534);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+body.light-mode #speedValue {
+    color: #166534;
+}
+
+/* 速度控制滑块的响应式调整 */
+@media (max-width: 640px) {
+    #speedControlContainer {
+        margin-top: 1rem;
+    }
+    
+    #speedValue {
+        font-size: 0.875rem;
+    }
+    
+    #speedControl::-webkit-slider-thumb,
+    #speedControl::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+    }
+}

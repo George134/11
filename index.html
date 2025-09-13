@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>贪吃蛇游戏 - 经典游戏重制版</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 自定义配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4ade80',
+                        secondary: '#166534',
+                        accent: '#fbbf24',
+                        dark: '#1e293b',
+                        light: '#f8fafc'
+                    },
+                    fontFamily: {
+                        game: ['"Press Start 2P"', 'system-ui', 'sans-serif']
+                    },
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .pixel-corners {
+                clip-path: polygon(0% 2px, 2px 0%, calc(100% - 2px) 0%, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0% calc(100% - 2px));
+            }
+            .game-grid {
+                background-size: 20px 20px;
+                background-image: 
+                    linear-gradient(to right, #2d3748 1px, transparent 1px),
+                    linear-gradient(to bottom, #2d3748 1px, transparent 1px);
+            }
+            .snake-gradient {
+                background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            }
+            .food-gradient {
+                background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            }
+        }
+    </style>
+    <!-- 引入自定义样式 -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gradient-to-br from-dark to-gray-900 min-h-screen text-light flex flex-col items-center justify-center overflow-x-hidden">
+    <!-- 导航栏 -->
+    <nav class="fixed top-0 left-0 right-0 bg-dark/80 backdrop-blur-md z-50 border-b border-gray-800">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa fa-gamepad text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-primary">贪吃蛇<span class="text-accent">大师</span></h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-800 transition-all duration-300">
+                    <i class="fa fa-moon-o text-light"></i>
+                </button>
+                <button id="soundToggle" class="p-2 rounded-full hover:bg-gray-800 transition-all duration-300">
+                    <i class="fa fa-volume-up text-light"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="container mx-auto px-4 py-20 flex flex-col items-center justify-center gap-8">
+        <!-- 游戏标题和说明 -->
+        <div class="text-center max-w-2xl">
+            <h2 class="text-[clamp(2rem,5vw,3.5rem)] font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
+                贪吃蛇游戏
+            </h2>
+            <p class="text-gray-400 text-lg mb-6">
+                控制蛇吃到食物，不断长大，但不要撞到墙壁或自己的身体！
+            </p>
+        </div>
+
+        <!-- 游戏控制面板 -->
+        <div class="w-full max-w-md">
+            <div class="bg-gray-800/50 rounded-xl p-4 backdrop-blur-sm border border-gray-700 mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex flex-col items-center">
+                        <span class="text-sm text-gray-400">分数</span>
+                        <span id="score" class="text-2xl font-bold text-accent">0</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="text-sm text-gray-400">最高分</span>
+                        <span id="highScore" class="text-2xl font-bold text-primary">0</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="text-sm text-gray-400">等级</span>
+                        <span id="level" class="text-2xl font-bold text-light">1</span>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-sm text-gray-400">游戏速度</span>
+                        <span id="speedValue" class="text-sm font-bold text-primary">正常</span>
+                    </div>
+                    <input 
+                        type="range" 
+                        id="speedControl" 
+                        min="50" 
+                        max="300" 
+                        value="150" 
+                        step="10" 
+                        class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-primary"
+                    >
+                    <div class="flex justify-between text-xs text-gray-500 mt-1">
+                        <span>快</span>
+                        <span>慢</span>
+                    </div>
+                </div>
+                <div class="flex gap-2 justify-center">
+                    <button id="startBtn" class="bg-primary hover:bg-primary/90 text-dark font-bold py-2 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg shadow-primary/20">
+                        开始游戏
+                    </button>
+                    <button id="pauseBtn" class="bg-gray-700 hover:bg-gray-600 text-light font-bold py-2 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        暂停
+                    </button>
+                    <button id="restartBtn" class="bg-accent hover:bg-accent/90 text-dark font-bold py-2 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg shadow-accent/20">
+                        重新开始
+                    </button>
+                </div>
+            </div>
+
+            <!-- 游戏区域 -->
+            <div class="relative">
+                <div id="gameContainer" class="relative mx-auto bg-dark border-4 border-primary/30 rounded-xl overflow-hidden pixel-corners shadow-2xl shadow-primary/10">
+                    <canvas id="gameCanvas" class="block"></canvas>
+                    <!-- 游戏开始遮罩 -->
+                    <div id="startScreen" class="absolute inset-0 bg-dark/80 backdrop-blur-sm flex flex-col items-center justify-center z-10">
+                        <i class="fa fa-gamepad text-6xl text-primary mb-6 animate-pulse"></i>
+                        <h3 class="text-2xl font-bold mb-4 text-light">按空格键开始游戏</h3>
+                        <div class="text-center text-gray-400 max-w-xs">
+                            <p class="mb-2"><i class="fa fa-arrow-up"></i> <i class="fa fa-arrow-down"></i> <i class="fa fa-arrow-left"></i> <i class="fa fa-arrow-right"></i> 控制方向</p>
+                            <p>P 键暂停游戏</p>
+                        </div>
+                    </div>
+                    <!-- 游戏结束遮罩 -->
+                    <div id="gameOverScreen" class="absolute inset-0 bg-dark/80 backdrop-blur-sm flex flex-col items-center justify-center z-10 hidden">
+                        <i class="fa fa-times-circle text-6xl text-red-500 mb-4"></i>
+                        <h3 class="text-2xl font-bold mb-2 text-light">游戏结束</h3>
+                        <p class="text-xl text-accent mb-2">得分: <span id="finalScore">0</span></p>
+                        <button id="playAgainBtn" class="mt-6 bg-primary hover:bg-primary/90 text-dark font-bold py-2 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg shadow-primary/20">
+                            再玩一次
+                        </button>
+                    </div>
+                    <!-- 游戏暂停遮罩 -->
+                    <div id="pauseScreen" class="absolute inset-0 bg-dark/80 backdrop-blur-sm flex flex-col items-center justify-center z-10 hidden">
+                        <i class="fa fa-pause-circle text-6xl text-accent mb-4"></i>
+                        <h3 class="text-2xl font-bold mb-4 text-light">游戏暂停</h3>
+                        <p class="text-gray-400">按 P 键继续</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 移动设备控制按钮 -->
+        <div class="md:hidden w-full max-w-xs">
+            <div class="grid grid-cols-3 gap-2 mb-2">
+                <div></div>
+                <button id="mobileUp" class="aspect-square bg-gray-800/70 hover:bg-gray-700 rounded-lg flex items-center justify-center text-xl transition-all duration-300 border border-gray-700">
+                    <i class="fa fa-arrow-up"></i>
+                </button>
+                <div></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <button id="mobileLeft" class="aspect-square bg-gray-800/70 hover:bg-gray-700 rounded-lg flex items-center justify-center text-xl transition-all duration-300 border border-gray-700">
+                    <i class="fa fa-arrow-left"></i>
+                </button>
+                <button id="mobileDown" class="aspect-square bg-gray-800/70 hover:bg-gray-700 rounded-lg flex items-center justify-center text-xl transition-all duration-300 border border-gray-700">
+                    <i class="fa fa-arrow-down"></i>
+                </button>
+                <button id="mobileRight" class="aspect-square bg-gray-800/70 hover:bg-gray-700 rounded-lg flex items-center justify-center text-xl transition-all duration-300 border border-gray-700">
+                    <i class="fa fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="w-full py-6 px-4 text-center text-gray-500 text-sm border-t border-gray-800">
+        <p>© 2023 贪吃蛇大师 - 经典游戏重制版</p>
+        <p class="mt-2">使用 HTML, CSS, JavaScript 和 Tailwind CSS 构建</p>
+    </footer>
+
+    <!-- 游戏逻辑脚本 -->
+    <script src="script.js"></script>
+</body>
+</html>
